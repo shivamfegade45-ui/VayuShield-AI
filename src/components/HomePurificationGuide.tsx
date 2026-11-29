@@ -71,6 +71,7 @@ export function HomePurificationGuide({
       {/* Smart Ventilation Timer Tip */}
       <div
         data-testid="smart-ventilation-tip"
+        aria-live="polite"
         className="mt-5 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/60 p-4 sm:p-5 transition-colors"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -132,7 +133,8 @@ export function HomePurificationGuide({
               type="button"
               onClick={onReset}
               disabled={completedCount === 0}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-2.5 py-1 text-xs font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label={t.resetBtn}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-2.5 py-1 text-xs font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>{t.resetBtn}</span>
@@ -140,7 +142,7 @@ export function HomePurificationGuide({
           </div>
 
           {/* Home Protection Score Meter */}
-          <div className="rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/60 p-4 space-y-2.5">
+          <div aria-live="polite" className="rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/60 p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#0F172A] dark:text-slate-200">
                 {t.scoreLabel}

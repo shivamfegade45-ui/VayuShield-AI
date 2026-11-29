@@ -70,7 +70,7 @@ export function CopilotAssistant({
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
 
   async function sendQuestion(questionText: string) {
-    const trimmed = questionText.trim();
+    const trimmed = questionText.trim().slice(0, 500);
     if (!trimmed || isSending) return;
 
     const userMsg: ChatMessage = {
@@ -178,7 +178,7 @@ export function CopilotAssistant({
               type="button"
               onClick={() => setMessages([])}
               aria-label={t.clearBtn}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.clearBtn}</span>
@@ -197,8 +197,9 @@ export function CopilotAssistant({
                 key={prompt}
                 type="button"
                 disabled={isSending}
+                aria-label={prompt}
                 onClick={() => void sendQuestion(prompt)}
-                className="min-h-9 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950/60 px-3.5 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-slate-200 hover:border-[#0D9488] dark:hover:border-teal-400 hover:bg-[#F0FDFA] dark:hover:bg-teal-950/40 disabled:opacity-50 active:scale-[0.98] transition-all duration-150 cursor-pointer"
+                className="min-h-9 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950/60 px-3.5 py-2 text-left text-xs font-medium text-[#0F172A] dark:text-slate-200 hover:border-[#0D9488] dark:hover:border-teal-400 hover:bg-[#F0FDFA] dark:hover:bg-teal-950/40 disabled:opacity-50 active:scale-[0.98] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
               >
                 {prompt}
               </button>
@@ -209,6 +210,7 @@ export function CopilotAssistant({
         {/* Conversation Thread */}
         <div
           data-testid="copilot-thread"
+          aria-live="polite"
           className="mt-5 max-h-[340px] min-h-[180px] overflow-y-auto space-y-3 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/40 p-4"
         >
           {messages.length === 0 ? (
@@ -278,6 +280,8 @@ export function CopilotAssistant({
         <input
           id="copilot-input"
           type="text"
+          maxLength={500}
+          aria-label={t.inputLabel}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={`${t.inputPlaceholderPrefix} ${cityName} ${t.orWord} ${profileLabel}...`}

@@ -404,6 +404,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] dark:bg-[#090D16] dark:text-slate-100 transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#0D9488] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none"
+      >
+        Skip to main content
+      </a>
+
       <TopHeader
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -414,7 +421,7 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <main className="mx-auto max-w-[1280px] space-y-7 px-4 py-8 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-[1280px] space-y-7 px-4 py-8 sm:px-6 lg:px-8">
         <EmergencyAlertBanner
           aqi={activeAqi}
           cityName={localizedCityName}

@@ -44,10 +44,12 @@ function resolveStorage(storage?: StorageLike): StorageLike | null {
   return null;
 }
 
+/** Trims whitespace and normalizes an email address to lowercase. */
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/** Validates basic RFC-style email formatting (`local@domain.tld`). */
 export function validateEmail(email: string): boolean {
   const normalized = normalizeEmail(email);
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized);
@@ -71,14 +73,26 @@ export function hashPassword(password: string, salt: string): string {
   return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
 }
 
+/**
+ * Reads persisted demo user records from storage, recovering gracefully to `[]`
+ * if storage is unavailable or contains malformed JSON.
+ */
 export function getStoredUsers(storage?: StorageLike): StoredUserAccount[] {
   const store = resolveStorage(storage);
   if (!store) return [];
   try {
     const raw = store.getItem(AUTH_USERS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as StoredUserAccount[]) : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (u): u is StoredUserAccount =>
+        Boolean(u) &&
+        typeof u === 'object' &&
+        typeof (u as StoredUserAccount).id === 'string' &&
+        typeof (u as StoredUserAccount).email === 'string' &&
+        typeof (u as StoredUserAccount).passwordHash === 'string',
+    );
   } catch {
     return [];
   }
@@ -94,6 +108,9 @@ function saveStoredUsers(users: StoredUserAccount[], storage?: StorageLike): voi
   }
 }
 
+/**
+ * Restores the active user or guest session from storage, returning `null` if missing or corrupted.
+ */
 export function getActiveSession(storage?: StorageLike): AuthSession | null {
   const store = resolveStorage(storage);
   if (!store) return null;
@@ -120,6 +137,10 @@ function saveActiveSession(session: AuthSession, storage?: StorageLike): void {
   }
 }
 
+/**
+ * Validates sign-up fields, prevents duplicate email registrations, hashes the
+ * password with email-scoped salt, and activates the new user's session.
+ */
 export function registerUser(
   input: RegisterInput,
   storage?: StorageLike,
@@ -168,6 +189,10 @@ export function registerUser(
   return { ok: true, session };
 }
 
+/**
+ * Authenticates an existing account by email and salted password hash and stores
+ * the active session with saved city and family profile defaults.
+ */
 export function loginUser(
   input: LoginInput,
   storage?: StorageLike,
@@ -200,6 +225,7 @@ export function loginUser(
   return { ok: true, session };
 }
 
+/** Creates and persists a 1-click Guest Demo Mode session. */
 export function createGuestSession(
   defaultCityId: CityId,
   defaultProfileId: FamilyProfileId,
@@ -219,6 +245,7 @@ export function createGuestSession(
   return session;
 }
 
+/** Clears the active user session from storage without deleting saved accounts. */
 export function logoutSession(storage?: StorageLike): void {
   const store = resolveStorage(storage);
   if (!store) return;
@@ -229,6 +256,7 @@ export function logoutSession(storage?: StorageLike): void {
   }
 }
 
+/** Extracts the user's first name for compact header greetings. */
 export function getFirstName(fullName: string): string {
   const trimmed = fullName.trim();
   if (!trimmed) return '';

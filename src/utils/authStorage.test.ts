@@ -1,6 +1,7 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, expect, it } from 'vitest';
 import {
+  AUTH_SESSION_STORAGE_KEY,
+  AUTH_USERS_STORAGE_KEY,
   StorageLike,
   createGuestSession,
   getActiveSession,
@@ -27,113 +28,152 @@ function createMemoryStorage(): StorageLike {
   };
 }
 
-test('validateEmail accepts valid addresses and rejects malformed strings', () => {
-  assert.equal(validateEmail('aarav@example.in'), true);
-  assert.equal(validateEmail('  Priya.Sharma@hospital.org '), true);
-  assert.equal(validateEmail('not-an-email'), false);
-  assert.equal(validateEmail('user@domain'), false);
-});
+describe('authStorage', () => {
+  it('validateEmail accepts valid addresses and rejects malformed strings', () => {
+    expect(validateEmail('aarav@example.in')).toBe(true);
+    expect(validateEmail('  Priya.Sharma@hospital.org ')).toBe(true);
+    expect(validateEmail('not-an-email')).toBe(false);
+    expect(validateEmail('user@domain')).toBe(false);
+  });
 
-test('registerUser validates fields, prevents duplicate emails, hashes passwords, and saves active session', () => {
-  const storage = createMemoryStorage();
+  it('registerUser validates fields, prevents duplicate emails, hashes passwords, and saves active session', () => {
+    const storage = createMemoryStorage();
 
-  const badName = registerUser(
-    {
-      name: 'A',
-      email: 'a@b.com',
-      password: 'password1',
-      defaultCityId: 'delhi',
-      defaultProfileId: 'asthma',
-    },
-    storage,
-  );
-  assert.deepEqual(badName, { ok: false, error: 'invalid_name' });
+    const badName = registerUser(
+      {
+        name: 'A',
+        email: 'a@b.com',
+        password: 'password1',
+        defaultCityId: 'delhi',
+        defaultProfileId: 'asthma',
+      },
+      storage,
+    );
+    expect(badName).toEqual({ ok: false, error: 'invalid_name' });
 
-  const badPassword = registerUser(
-    {
-      name: 'Aarav',
-      email: 'aarav@example.in',
-      password: '123',
-      defaultCityId: 'delhi',
-      defaultProfileId: 'asthma',
-    },
-    storage,
-  );
-  assert.deepEqual(badPassword, { ok: false, error: 'invalid_password' });
+    const badPassword = registerUser(
+      {
+        name: 'Aarav',
+        email: 'aarav@example.in',
+        password: '123',
+        defaultCityId: 'delhi',
+        defaultProfileId: 'asthma',
+      },
+      storage,
+    );
+    expect(badPassword).toEqual({ ok: false, error: 'invalid_password' });
 
-  const okRes = registerUser(
-    {
-      name: 'Aarav Mehta',
-      email: 'Aarav@Example.in',
-      password: 'password123',
-      defaultCityId: 'mumbai',
-      defaultProfileId: 'senior',
-    },
-    storage,
-  );
-  assert.equal(okRes.ok, true);
-  if (okRes.ok) {
-    assert.equal(okRes.session.name, 'Aarav Mehta');
-    assert.equal(okRes.session.defaultCityId, 'mumbai');
-    assert.equal(okRes.session.defaultProfileId, 'senior');
-    assert.equal(okRes.session.isGuest, false);
-  }
+    const okRes = registerUser(
+      {
+        name: 'Aarav Mehta',
+        email: 'Aarav@Example.in',
+        password: 'password123',
+        defaultCityId: 'mumbai',
+        defaultProfileId: 'senior',
+      },
+      storage,
+    );
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      expect(okRes.session.name).toBe('Aarav Mehta');
+      expect(okRes.session.defaultCityId).toBe('mumbai');
+      expect(okRes.session.defaultProfileId).toBe('senior');
+      expect(okRes.session.isGuest).toBe(false);
+    }
 
-  const users = getStoredUsers(storage);
-  assert.equal(users.length, 1);
-  assert.notEqual(users[0].passwordHash, 'password123');
+    const users = getStoredUsers(storage);
+    expect(users).toHaveLength(1);
+    expect(users[0].passwordHash).not.toBe('password123');
 
-  const duplicate = registerUser(
-    {
-      name: 'Other',
-      email: 'aarav@example.in',
-      password: 'password999',
-      defaultCityId: 'pune',
-      defaultProfileId: 'adult',
-    },
-    storage,
-  );
-  assert.deepEqual(duplicate, { ok: false, error: 'email_exists' });
-});
+    const duplicate = registerUser(
+      {
+        name: 'Other',
+        email: 'aarav@example.in',
+        password: 'password999',
+        defaultCityId: 'pune',
+        defaultProfileId: 'adult',
+      },
+      storage,
+    );
+    expect(duplicate).toEqual({ ok: false, error: 'email_exists' });
+  });
 
-test('loginUser authenticates registered user, restores city/profile, and logout clears session', () => {
-  const storage = createMemoryStorage();
-  registerUser(
-    {
-      name: 'Meera Kulkarni',
-      email: 'meera@pune.in',
-      password: 'strongpass',
-      defaultCityId: 'pune',
-      defaultProfileId: 'pregnant',
-    },
-    storage,
-  );
+  it('loginUser authenticates registered user, restores city/profile, and logout clears session', () => {
+    const storage = createMemoryStorage();
+    registerUser(
+      {
+        name: 'Meera Kulkarni',
+        email: 'meera@pune.in',
+        password: 'strongpass',
+        defaultCityId: 'pune',
+        defaultProfileId: 'pregnant',
+      },
+      storage,
+    );
 
-  logoutSession(storage);
-  assert.equal(getActiveSession(storage), null);
+    logoutSession(storage);
+    expect(getActiveSession(storage)).toBeNull();
 
-  const wrongPass = loginUser(
-    { email: 'meera@pune.in', password: 'wrongpassword' },
-    storage,
-  );
-  assert.deepEqual(wrongPass, { ok: false, error: 'invalid_credentials' });
+    const wrongPass = loginUser(
+      { email: 'meera@pune.in', password: 'wrongpassword' },
+      storage,
+    );
+    expect(wrongPass).toEqual({ ok: false, error: 'invalid_credentials' });
 
-  const loginOk = loginUser(
-    { email: 'MEERA@pune.in', password: 'strongpass' },
-    storage,
-  );
-  assert.equal(loginOk.ok, true);
-  if (loginOk.ok) {
-    assert.equal(loginOk.session.defaultCityId, 'pune');
-    assert.equal(loginOk.session.defaultProfileId, 'pregnant');
-  }
-  assert.equal(getActiveSession(storage)?.name, 'Meera Kulkarni');
-});
+    const loginOk = loginUser(
+      { email: 'MEERA@pune.in', password: 'strongpass' },
+      storage,
+    );
+    expect(loginOk.ok).toBe(true);
+    if (loginOk.ok) {
+      expect(loginOk.session.defaultCityId).toBe('pune');
+      expect(loginOk.session.defaultProfileId).toBe('pregnant');
+    }
+    expect(getActiveSession(storage)?.name).toBe('Meera Kulkarni');
+  });
 
-test('createGuestSession persists demo guest session and getFirstName extracts display name', () => {
-  const storage = createMemoryStorage();
-  const guest = createGuestSession('delhi', 'asthma', 'Guest', storage);
-  assert.equal(guest.isGuest, true);
-  assert.equal(getActiveSession(storage)?.isGuest, true);
-  assert.equal(getFirstName('Aarav Mehta'), 'Aarav');
+  it('createGuestSession persists demo guest session and getFirstName extracts display name', () => {
+    const storage = createMemoryStorage();
+    const guest = createGuestSession('delhi', 'asthma', 'Guest', storage);
+    expect(guest.isGuest).toBe(true);
+    expect(getActiveSession(storage)?.isGuest).toBe(true);
+    expect(getFirstName('Aarav Mehta')).toBe('Aarav');
+    expect(getFirstName('   ')).toBe('');
+  });
+
+  it('recovers gracefully from malformed JSON, non-array users, and partial session objects', () => {
+    const storage = createMemoryStorage();
+
+    // Malformed JSON
+    storage.setItem(AUTH_USERS_STORAGE_KEY, '{corrupt-json');
+    storage.setItem(AUTH_SESSION_STORAGE_KEY, '{corrupt-json');
+    expect(getStoredUsers(storage)).toEqual([]);
+    expect(getActiveSession(storage)).toBeNull();
+
+    // Wrong container shape or invalid entries
+    storage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify({ notAnArray: true }));
+    expect(getStoredUsers(storage)).toEqual([]);
+
+    storage.setItem(
+      AUTH_USERS_STORAGE_KEY,
+      JSON.stringify([
+        { bad: 'record' },
+        {
+          id: 'u-1',
+          name: 'Valid User',
+          email: 'valid@example.in',
+          passwordHash: 'deadbeef12345678',
+          defaultCityId: 'delhi',
+          defaultProfileId: 'adult',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ]),
+    );
+    expect(getStoredUsers(storage)).toHaveLength(1);
+    expect(getStoredUsers(storage)[0].email).toBe('valid@example.in');
+
+    // Partial session missing userId
+    storage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify({ name: 'Incomplete' }));
+    expect(getActiveSession(storage)).toBeNull();
+  });
 });

@@ -1,41 +1,40 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, expect, it } from 'vitest';
 import {
   computeGaugeGeometry,
   easeOutCubic,
   interpolateRoundedValue,
 } from './animationMath';
 
-test('easeOutCubic starts at 0, decelerates smoothly, and finishes at 1', () => {
-  assert.equal(easeOutCubic(-0.2), 0);
-  assert.equal(easeOutCubic(0), 0);
-  assert.ok(easeOutCubic(0.5) > 0.8);
-  assert.equal(easeOutCubic(1), 1);
-  assert.equal(easeOutCubic(1.5), 1);
-});
+describe('animationMath', () => {
+  it('easeOutCubic starts at 0, decelerates smoothly, and finishes at 1', () => {
+    expect(easeOutCubic(-0.2)).toBe(0);
+    expect(easeOutCubic(0)).toBe(0);
+    expect(easeOutCubic(0.5)).toBeGreaterThan(0.8);
+    expect(easeOutCubic(1)).toBe(1);
+    expect(easeOutCubic(1.5)).toBe(1);
+  });
 
-test('interpolateRoundedValue eases smoothly between ascending and descending AQI targets', () => {
-  assert.equal(interpolateRoundedValue(0, 368, 0), 0);
-  assert.equal(interpolateRoundedValue(0, 368, 1), 368);
-  const midUp = interpolateRoundedValue(0, 400, 0.5);
-  assert.equal(midUp, 350);
-  const midDown = interpolateRoundedValue(368, 78, 1);
-  assert.equal(midDown, 78);
-});
+  it('interpolateRoundedValue eases smoothly between ascending and descending AQI targets', () => {
+    expect(interpolateRoundedValue(0, 368, 0)).toBe(0);
+    expect(interpolateRoundedValue(0, 368, 1)).toBe(368);
+    expect(interpolateRoundedValue(0, 400, 0.5)).toBe(350);
+    expect(interpolateRoundedValue(368, 78, 1)).toBe(78);
+  });
 
-test('computeGaugeGeometry maps 0..500 AQI cleanly to dashOffset and -90..+90 needle angle', () => {
-  const zero = computeGaugeGeometry(0);
-  assert.equal(zero.progressRatio, 0);
-  assert.equal(zero.needleAngleDeg, -90);
-  assert.ok(Math.abs(zero.dashOffset - zero.halfCircumference) < 0.001);
+  it('computeGaugeGeometry maps 0..500 AQI cleanly to dashOffset and -90..+90 needle angle', () => {
+    const zero = computeGaugeGeometry(0);
+    expect(zero.progressRatio).toBe(0);
+    expect(zero.needleAngleDeg).toBe(-90);
+    expect(Math.abs(zero.dashOffset - zero.halfCircumference)).toBeLessThan(0.001);
 
-  const mid = computeGaugeGeometry(250);
-  assert.equal(mid.progressRatio, 0.5);
-  assert.equal(mid.needleAngleDeg, 0);
+    const mid = computeGaugeGeometry(250);
+    expect(mid.progressRatio).toBe(0.5);
+    expect(mid.needleAngleDeg).toBe(0);
 
-  const max = computeGaugeGeometry(650);
-  assert.equal(max.clampedAqi, 500);
-  assert.equal(max.progressRatio, 1);
-  assert.equal(max.needleAngleDeg, 90);
-  assert.equal(max.dashOffset, 0);
+    const max = computeGaugeGeometry(650);
+    expect(max.clampedAqi).toBe(500);
+    expect(max.progressRatio).toBe(1);
+    expect(max.needleAngleDeg).toBe(90);
+    expect(max.dashOffset).toBe(0);
+  });
 });

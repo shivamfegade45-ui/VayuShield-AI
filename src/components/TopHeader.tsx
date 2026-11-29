@@ -51,25 +51,25 @@ export function TopHeader({
         >
           <a
             href="#overview"
-            className="whitespace-nowrap shrink-0 hover:text-[#0F172A] dark:hover:text-white transition-colors"
+            className="whitespace-nowrap shrink-0 rounded hover:text-[#0F172A] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {t.nav.overview}
           </a>
           <a
             href="#forecast"
-            className="whitespace-nowrap shrink-0 hover:text-[#0F172A] dark:hover:text-white transition-colors"
+            className="whitespace-nowrap shrink-0 rounded hover:text-[#0F172A] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {t.nav.forecast}
           </a>
           <a
             href="#action-plan"
-            className="whitespace-nowrap shrink-0 hover:text-[#0F172A] dark:hover:text-white transition-colors"
+            className="whitespace-nowrap shrink-0 rounded hover:text-[#0F172A] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {t.nav.healthPlan}
           </a>
           <a
             href="#copilot"
-            className="whitespace-nowrap shrink-0 hover:text-[#0F172A] dark:hover:text-white transition-colors"
+            className="whitespace-nowrap shrink-0 rounded hover:text-[#0F172A] dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {t.nav.copilot}
           </a>
@@ -89,6 +89,7 @@ export function TopHeader({
                   type="button"
                   onClick={() => onChangeLanguage(opt.id)}
                   aria-pressed={active}
+                  aria-label={`${t.languageLabel}: ${opt.label}`}
                   className={`min-h-8 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                     active
                       ? 'bg-[#0D9488] text-white'
@@ -113,6 +114,7 @@ export function TopHeader({
                 <button
                   type="button"
                   onClick={onLogout}
+                  aria-label={t.auth.logoutBtn}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-200 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -123,6 +125,7 @@ export function TopHeader({
               <button
                 type="button"
                 onClick={onOpenAuthModal}
+                aria-label={t.auth.loginSignUpBtn}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#0D9488]/30 dark:border-teal-800 bg-[#F0FDFA] dark:bg-teal-950/40 px-3 py-1.5 text-xs font-semibold text-[#0F766E] dark:text-teal-300 hover:bg-[#CCFBF1]/60 dark:hover:bg-teal-950/70 transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
               >
                 <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

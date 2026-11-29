@@ -122,7 +122,10 @@ export function AqiGaugeAndPollutants({
           </div>
 
           {/* Live Status Indicator + Manual Refresh Button */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] dark:border-slate-800 pt-3">
+          <div
+            aria-live="polite"
+            className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] dark:border-slate-800 pt-3"
+          >
             {isCustomAqi ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0D9488] dark:text-teal-300">
                 {t.simulatedModeActive}
@@ -157,6 +160,7 @@ export function AqiGaugeAndPollutants({
             <button
               type="button"
               onClick={onRefreshLive}
+              aria-label={t.refreshLiveBtn}
               disabled={dataStatus === 'loading' || isCustomAqi}
               className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-2.5 py-1 text-xs font-medium text-[#475569] dark:text-slate-200 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
             >
@@ -248,7 +252,7 @@ export function AqiGaugeAndPollutants({
               </text>
             </svg>
 
-            <div className="mt-1 flex flex-col items-center text-center">
+            <div aria-live="polite" className="mt-1 flex flex-col items-center text-center">
               <span
                 data-testid="active-aqi-value"
                 className="font-mono tabular-nums text-5xl font-bold tracking-tight text-[#0F172A] dark:text-white"

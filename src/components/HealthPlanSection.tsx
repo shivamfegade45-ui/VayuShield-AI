@@ -125,6 +125,7 @@ export function HealthPlanSection({
           type="button"
           onClick={onRegenerate}
           disabled={loading}
+          aria-label={loading ? t.generatingBtn : t.regenerateBtn}
           className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#0D9488] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F766E] disabled:opacity-60 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
@@ -144,13 +145,15 @@ export function HealthPlanSection({
           <button
             type="button"
             onClick={onRegenerate}
-            className="min-h-9 rounded-md border border-[#FECDD3] dark:border-rose-700 bg-white dark:bg-rose-950 px-3 py-1.5 text-xs font-semibold text-[#9F1239] dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-900/60 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label={t.retryBtn}
+            className="min-h-9 rounded-md border border-[#FECDD3] dark:border-rose-700 bg-white dark:bg-rose-950 px-3 py-1.5 text-xs font-semibold text-[#9F1239] dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-900/60 active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {t.retryBtn}
           </button>
         </div>
       )}
 
+      <div aria-live="polite">
       {loading ? (
         <div
           data-testid="health-plan-skeleton"
@@ -244,6 +247,7 @@ export function HealthPlanSection({
           </div>
         </motion.div>
       ) : null}
+      </div>
     </section>
   );
 }

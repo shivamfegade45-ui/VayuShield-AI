@@ -10,6 +10,7 @@ import {
   VentilationAdvice,
 } from '../types/vayu';
 
+/** WHO 2021 24-hour / short-term air quality guideline thresholds (µg/m³). */
 export const WHO_24H_LIMITS: Record<keyof PollutantBase, number> = {
   pm25: 15,
   pm10: 45,
@@ -18,6 +19,7 @@ export const WHO_24H_LIMITS: Record<keyof PollutantBase, number> = {
   o3: 100,
 };
 
+/** India CPCB National Ambient Air Quality Standards (24-hour limits, µg/m³). */
 export const CPCB_24H_LIMITS: Record<keyof PollutantBase, number> = {
   pm25: 60,
   pm10: 100,
@@ -26,6 +28,10 @@ export const CPCB_24H_LIMITS: Record<keyof PollutantBase, number> = {
   o3: 100,
 };
 
+/**
+ * Clamps any numeric AQI value into the valid 0–500 Indian NAQI scale.
+ * Returns `0` for non-finite inputs such as `NaN` or `Infinity`.
+ */
 export function clampAqi(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(500, Math.round(value)));
@@ -185,6 +191,10 @@ export const CPCB_NAQI_BREAKPOINTS: Record<keyof PollutantBase, NaqiBreakpoint[]
   ],
 };
 
+/**
+ * Computes the individual CPCB NAQI sub-index (0–500) for a single pollutant
+ * concentration (µg/m³) via piecewise linear breakpoint interpolation.
+ */
 export function calculatePollutantSubIndex(
   pollutant: keyof PollutantBase,
   concentration: number,
@@ -203,6 +213,10 @@ export function calculatePollutantSubIndex(
   return 500;
 }
 
+/**
+ * Calculates the composite Indian National Air Quality Index (`max` of sub-indices)
+ * and identifies the dominant pollutant driving the headline score.
+ */
 export function calculateIndianNaqi(readings: Partial<PollutantBase>): {
   aqi: number;
   dominantPollutant: 'PM2.5' | 'PM10' | 'NO2' | 'SO2' | 'O3';
@@ -294,6 +308,9 @@ const POLLUTANT_DEFS: Array<{
   },
 ];
 
+/**
+ * Formats raw pollutant telemetry against WHO 2021 and CPCB 24-hour safety limits.
+ */
 export function buildPollutantMetrics(values: PollutantBase): PollutantMetric[] {
   return POLLUTANT_DEFS.map((def) => {
     const val = Math.max(0, Math.round(values[def.key]));
@@ -315,6 +332,10 @@ export function buildPollutantMetrics(values: PollutantBase): PollutantMetric[] 
   });
 }
 
+/**
+ * Scales baseline city pollutant concentrations proportionally for Custom AQI
+ * simulation mode using pollutant-specific atmospheric dispersion exponents.
+ */
 export function scalePollutantsForAqi(
   basePollutants: PollutantBase,
   baseAqi: number,
@@ -323,17 +344,23 @@ export function scalePollutantsForAqi(
   const safeBase = Math.max(25, baseAqi);
   const ratio = clampAqi(targetAqi) / safeBase;
 
+  const exp = Object.fromEntries(POLLUTANT_DEFS.map((d) => [d.key, d.exponent])) as Record<
+    keyof PollutantBase,
+    number
+  >;
+
   const scaledValues: PollutantBase = {
-    pm25: Math.max(1, Math.round(basePollutants.pm25 * Math.pow(ratio, 1.0))),
-    pm10: Math.max(1, Math.round(basePollutants.pm10 * Math.pow(ratio, 0.92))),
-    no2: Math.max(1, Math.round(basePollutants.no2 * Math.pow(ratio, 0.65))),
-    so2: Math.max(1, Math.round(basePollutants.so2 * Math.pow(ratio, 0.55))),
-    o3: Math.max(1, Math.round(basePollutants.o3 * Math.pow(ratio, 0.4))),
+    pm25: Math.max(1, Math.round(basePollutants.pm25 * Math.pow(ratio, exp.pm25))),
+    pm10: Math.max(1, Math.round(basePollutants.pm10 * Math.pow(ratio, exp.pm10))),
+    no2: Math.max(1, Math.round(basePollutants.no2 * Math.pow(ratio, exp.no2))),
+    so2: Math.max(1, Math.round(basePollutants.so2 * Math.pow(ratio, exp.so2))),
+    o3: Math.max(1, Math.round(basePollutants.o3 * Math.pow(ratio, exp.o3))),
   };
 
   return buildPollutantMetrics(scaledValues);
 }
 
+/** Formats a 0–23 hour index as a 12-hour clock label (e.g., `1:00 PM`). */
 export function formatHourLabel(hour: number): string {
   const normalized = ((hour % 24) + 24) % 24;
   const suffix = normalized >= 12 ? 'PM' : 'AM';
@@ -341,6 +368,7 @@ export function formatHourLabel(hour: number): string {
   return `${hour12}:00 ${suffix}`;
 }
 
+/** Formats a 0–23 hour index as a compact axis tick label (e.g., `1p`). */
 export function formatShortHour(hour: number): string {
   const normalized = ((hour % 24) + 24) % 24;
   const suffix = normalized >= 12 ? 'p' : 'a';
@@ -348,6 +376,10 @@ export function formatShortHour(hour: number): string {
   return `${hour12}${suffix}`;
 }
 
+/**
+ * Analyzes a 24-hour AQI series to identify the safest 4-hour daylight outdoor
+ * window (9 AM – 6 PM) and the highest 4-hour winter smog inversion peak window.
+ */
 export function computeForecastFromSeries(hourlyAqis: number[]): ForecastSummary {
   const rawSeries = Array.from({ length: 24 }, (_, hour) => ({
     hour,
@@ -413,6 +445,10 @@ export function computeForecastFromSeries(hourlyAqis: number[]): ForecastSummary
   };
 }
 
+/**
+ * Generates a fallback 24-hour diurnal forecast from a city's hourly multipliers
+ * and active target AQI when live hourly telemetry is unavailable.
+ */
 export function computeHourlyForecast(
   city: CityPreset,
   currentAqi: number,
@@ -422,6 +458,10 @@ export function computeHourlyForecast(
   return computeForecastFromSeries(series);
 }
 
+/**
+ * Builds a risk-ranked Commute & School Readiness checklist tailored to the
+ * selected vulnerable family profile and active Indian NAQI severity.
+ */
 export function getChecklistForContext(
   profileId: FamilyProfileId,
   rawAqi: number,
@@ -519,6 +559,10 @@ export function getChecklistForContext(
   return items;
 }
 
+/**
+ * Determines whether household exterior windows can be opened freely, opened briefly
+ * during the safest midday window, or kept sealed based on live NAQI.
+ */
 export function getSmartVentilationAdvice(
   rawAqi: number,
   safestWindowLabel: string,

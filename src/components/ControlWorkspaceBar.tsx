@@ -154,7 +154,8 @@ export function ControlWorkspaceBar({
                 type="button"
                 onClick={() => onToggleCustomAqi(false)}
                 aria-pressed={!isCustomAqi}
-                className={`min-h-9 rounded-md px-3.5 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                aria-label={t.liveModeBtn}
+                className={`min-h-9 rounded-md px-3.5 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   !isCustomAqi
                     ? 'bg-[#0D9488] text-white'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
@@ -166,7 +167,8 @@ export function ControlWorkspaceBar({
                 type="button"
                 onClick={() => onToggleCustomAqi(true)}
                 aria-pressed={isCustomAqi}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                aria-label={t.customModeBtn}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   isCustomAqi
                     ? 'bg-[#0D9488] text-white'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
@@ -207,6 +209,8 @@ export function ControlWorkspaceBar({
                 <input
                   id="city-search-input"
                   type="text"
+                  maxLength={80}
+                  aria-label={t.searchLabel}
                   value={searchQuery}
                   onFocus={() => {
                     if (searchResults.length > 0 || searchQuery.trim().length >= 2) {
@@ -226,7 +230,7 @@ export function ControlWorkspaceBar({
                       setDropdownOpen(false);
                     }}
                     aria-label={t.clearSearch}
-                    className="absolute right-2 rounded p-1 text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute right-2 rounded p-1 text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -336,7 +340,8 @@ export function ControlWorkspaceBar({
                     key={preset.value}
                     type="button"
                     onClick={() => onChangeCustomAqi(preset.value)}
-                    className={`min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
+                    aria-label={`${preset.label} AQI ${preset.value}`}
+                    className={`min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                       Math.abs(customAqiValue - preset.value) < 6
                         ? 'border-[#0D9488] bg-[#0D9488] text-white'
                         : 'border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -355,12 +360,13 @@ export function ControlWorkspaceBar({
               <input
                 id="custom-aqi-slider"
                 type="range"
+                aria-label={t.simulatedAqiLevel}
                 min={10}
                 max={500}
                 step={1}
                 value={customAqiValue}
                 onChange={(e) => onChangeCustomAqi(clampAqi(Number(e.target.value)))}
-                className="h-2 w-full cursor-pointer accent-[#0D9488]"
+                className="h-2 w-full cursor-pointer accent-[#0D9488] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] rounded"
               />
               <span className="font-mono tabular-nums text-[11px] text-[#475569] dark:text-slate-400">
                 500

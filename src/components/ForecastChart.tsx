@@ -92,7 +92,10 @@ export function ForecastChart({ cityName, forecast, language }: ForecastChartPro
       </div>
 
       {/* Selected Hour Telemetry Readout Bar */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/50 px-4 py-3 text-xs">
+      <div
+        aria-live="polite"
+        className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/50 px-4 py-3 text-xs"
+      >
         <div className="flex flex-wrap items-center gap-2.5">
           <Clock className="h-3.5 w-3.5 text-[#0D9488] dark:text-teal-400" aria-hidden="true" />
           <span className="font-mono tabular-nums font-bold text-[#0F172A] dark:text-slate-100">
@@ -276,20 +279,25 @@ export function ForecastChart({ cityName, forecast, language }: ForecastChartPro
         </div>
 
         <div className="flex items-center gap-1.5">
-          {[6, 9, 13, 15, 20].map((hr) => (
-            <button
-              key={hr}
-              type="button"
-              onClick={() => setActiveHour(hr)}
-              className={`min-h-8 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer whitespace-nowrap ${
-                activeHour === hr
-                  ? 'border-[#0D9488] bg-[#0D9488] text-white'
-                  : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              {forecast.points[hr]?.label.replace(':00 ', '')}
-            </button>
-          ))}
+          {[6, 9, 13, 15, 20].map((hr) => {
+            const label = forecast.points[hr]?.label ?? '';
+            return (
+              <button
+                key={hr}
+                type="button"
+                onClick={() => setActiveHour(hr)}
+                aria-pressed={activeHour === hr}
+                aria-label={`${label}: ${t.projectedAqi} ${forecast.points[hr]?.aqi ?? ''}`}
+                className={`min-h-8 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
+                  activeHour === hr
+                    ? 'border-[#0D9488] bg-[#0D9488] text-white'
+                    : 'border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 text-[#475569] dark:text-slate-300 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                {label.replace(':00 ', '')}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

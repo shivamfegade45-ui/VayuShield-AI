@@ -40,15 +40,41 @@ interface OpenMeteoGeoResponse {
   }>;
 }
 
+/**
+ * Coerces a potentially null/undefined telemetry number into a safe non-negative
+ * finite reading, substituting the supplied baseline fallback when invalid.
+ */
 function safeNum(val: number | null | undefined, fallback: number): number {
   return typeof val === 'number' && Number.isFinite(val) && val >= 0 ? val : fallback;
 }
 
+/**
+ * Validates that a geocoding API candidate contains valid coordinates and name.
+ */
+function isValidGeoItem(item: unknown): item is NonNullable<OpenMeteoGeoResponse['results']>[number] {
+  if (!item || typeof item !== 'object') return false;
+  const r = item as Record<string, unknown>;
+  return (
+    typeof r.id === 'number' &&
+    Number.isFinite(r.id) &&
+    typeof r.name === 'string' &&
+    r.name.trim().length > 0 &&
+    typeof r.latitude === 'number' &&
+    Number.isFinite(r.latitude) &&
+    typeof r.longitude === 'number' &&
+    Number.isFinite(r.longitude)
+  );
+}
+
+/**
+ * Queries the keyless Open-Meteo Geocoding API for Indian cities matching the user's
+ * search term, deduplicating city/state pairs and capping results at 6 entries.
+ */
 export async function searchIndianCities(
   query: string,
   signal?: AbortSignal,
 ): Promise<GeocodingResult[]> {
-  const trimmed = query.trim();
+  const trimmed = query.trim().slice(0, 80);
   if (trimmed.length < 2) return [];
 
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
@@ -61,7 +87,7 @@ export async function searchIndianCities(
   }
 
   const data = (await response.json()) as OpenMeteoGeoResponse;
-  const rawResults = data.results ?? [];
+  const rawResults = Array.isArray(data?.results) ? data.results.filter(isValidGeoItem) : [];
   const indianOnly = rawResults.filter((r) => r.country_code === 'IN');
   const pool = indianOnly.length > 0 ? indianOnly : rawResults;
 
@@ -86,6 +112,11 @@ export async function searchIndianCities(
   return deduped;
 }
 
+/**
+ * Fetches live Open-Meteo Air Quality (`PM2.5`, `PM10`, `NO₂`, `SO₂`, `O₃` + 24h forecast)
+ * and current surface meteorology in parallel for an Indian city, converting raw readings
+ * into official Indian CPCB NAQI scores. Throws if air quality telemetry is unavailable or incomplete.
+ */
 export async function fetchLiveCityAirQuality(
   city: CityPreset,
   signal?: AbortSignal,
@@ -109,8 +140,14 @@ export async function fetchLiveCityAirQuality(
   }
 
   const aqData = aqResult.value;
+  if (!aqData || typeof aqData !== 'object') {
+    throw new Error('Open-Meteo returned an invalid JSON payload.');
+  }
+
   const current = aqData.current;
-  if (!current || (current.pm2_5 == null && current.pm10 == null)) {
+  const hasValidPm25 = typeof current?.pm2_5 === 'number' && Number.isFinite(current.pm2_5);
+  const hasValidPm10 = typeof current?.pm10 === 'number' && Number.isFinite(current.pm10);
+  if (!current || (!hasValidPm25 && !hasValidPm10)) {
     throw new Error('Open-Meteo returned incomplete current particulate data.');
   }
 
@@ -145,7 +182,7 @@ export async function fetchLiveCityAirQuality(
     }).aqi;
   });
 
-  const wxCurrent = wxResult.status === 'fulfilled' ? wxResult.value.current : undefined;
+  const wxCurrent = wxResult.status === 'fulfilled' ? wxResult.value?.current : undefined;
 
   return {
     cityId: city.id,

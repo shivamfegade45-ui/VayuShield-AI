@@ -212,6 +212,8 @@ export function AuthModal({
               <input
                 id="auth-name"
                 type="text"
+                maxLength={80}
+                aria-label={t.nameLabel}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -219,7 +221,7 @@ export function AuthModal({
                 }}
                 placeholder={t.namePlaceholder}
                 autoComplete="name"
-                className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+                className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
               />
             </div>
           )}
@@ -234,6 +236,8 @@ export function AuthModal({
             <input
               id="auth-email"
               type="email"
+              maxLength={120}
+              aria-label={t.emailLabel}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -241,7 +245,7 @@ export function AuthModal({
               }}
               placeholder={t.emailPlaceholder}
               autoComplete="email"
-              className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+              className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
             />
           </div>
 
@@ -255,6 +259,8 @@ export function AuthModal({
             <input
               id="auth-password"
               type="password"
+              maxLength={128}
+              aria-label={t.passwordLabel}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -262,7 +268,7 @@ export function AuthModal({
               }}
               placeholder={t.passwordPlaceholder}
               autoComplete={activeTab === 'signup' ? 'new-password' : 'current-password'}
-              className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+              className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-[#64748B] focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
             />
           </div>
 
@@ -314,6 +320,7 @@ export function AuthModal({
 
           <button
             type="submit"
+            aria-label={activeTab === 'signup' ? t.signUpSubmitBtn : t.loginSubmitBtn}
             className="w-full min-h-10 rounded-lg bg-[#0D9488] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#0F766E] transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
           >
             {activeTab === 'signup' ? t.signUpSubmitBtn : t.loginSubmitBtn}
@@ -331,6 +338,7 @@ export function AuthModal({
         <button
           type="button"
           onClick={handleContinueAsGuest}
+          aria-label={t.guestBtn}
           className="inline-flex w-full min-h-10 items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 hover:bg-[#F1F5F9] dark:hover:bg-slate-800 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
         >
           <UserCheck className="h-4 w-4 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
