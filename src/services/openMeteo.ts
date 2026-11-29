@@ -1,5 +1,14 @@
+/** @module services/openMeteo — Keyless Open-Meteo Air Quality, Weather, and Indian Geocoding telemetry client. */
+import { API_CONFIG, INPUT_LIMITS } from '../constants/config';
 import { CityPreset, GeocodingResult, LiveCityReading, PollutantBase } from '../types/vayu';
 import { calculateIndianNaqi } from '../utils/aqiLogic';
+import {
+  isSafeCoordinate,
+  isSafeHttpsUrl,
+  isValidOpenMeteoAirQualityPayload,
+  isValidOpenMeteoGeocodingPayload,
+  validateCityQuery,
+} from '../utils/security';
 
 interface OpenMeteoAirQualityResponse {
   current?: {
@@ -59,35 +68,39 @@ function isValidGeoItem(item: unknown): item is NonNullable<OpenMeteoGeoResponse
     Number.isFinite(r.id) &&
     typeof r.name === 'string' &&
     r.name.trim().length > 0 &&
-    typeof r.latitude === 'number' &&
-    Number.isFinite(r.latitude) &&
-    typeof r.longitude === 'number' &&
-    Number.isFinite(r.longitude)
+    isSafeCoordinate(r.latitude, r.longitude)
   );
 }
 
 /**
  * Queries the keyless Open-Meteo Geocoding API for Indian cities matching the user's
- * search term, deduplicating city/state pairs and capping results at 6 entries.
+ * sanitized search term, deduplicating city/state pairs and capping results at 6 entries.
  */
 export async function searchIndianCities(
   query: string,
   signal?: AbortSignal,
 ): Promise<GeocodingResult[]> {
-  const trimmed = query.trim().slice(0, 80);
-  if (trimmed.length < 2) return [];
+  const sanitized = validateCityQuery(query);
+  if (!sanitized) return [];
 
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-    trimmed,
+  const url = `${API_CONFIG.openMeteoGeocodingUrl}?name=${encodeURIComponent(
+    sanitized,
   )}&count=12&language=en&format=json`;
+  if (!isSafeHttpsUrl(url)) {
+    throw new Error('Blocked unsafe geocoding request URL.');
+  }
 
   const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`Geocoding lookup failed (${response.status})`);
   }
 
-  const data = (await response.json()) as OpenMeteoGeoResponse;
-  const rawResults = Array.isArray(data?.results) ? data.results.filter(isValidGeoItem) : [];
+  const rawJson: unknown = await response.json();
+  if (!isValidOpenMeteoGeocodingPayload(rawJson)) {
+    throw new Error('Open-Meteo geocoding returned an invalid payload.');
+  }
+  const data = rawJson as OpenMeteoGeoResponse;
+  const rawResults = Array.isArray(data.results) ? data.results.filter(isValidGeoItem) : [];
   const indianOnly = rawResults.filter((r) => r.country_code === 'IN');
   const pool = indianOnly.length > 0 ? indianOnly : rawResults;
 
@@ -106,7 +119,7 @@ export async function searchIndianCities(
       latitude: item.latitude,
       longitude: item.longitude,
     });
-    if (deduped.length >= 6) break;
+    if (deduped.length >= INPUT_LIMITS.maxGeocodingResults) break;
   }
 
   return deduped;
@@ -121,8 +134,17 @@ export async function fetchLiveCityAirQuality(
   city: CityPreset,
   signal?: AbortSignal,
 ): Promise<LiveCityReading> {
-  const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.latitude}&longitude=${city.longitude}&current=pm10,pm2_5,nitrogen_dioxide,sulphur_dioxide,ozone&hourly=pm10,pm2_5,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=Asia%2FKolkata&forecast_days=1`;
-  const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Asia%2FKolkata`;
+  if (!isSafeCoordinate(city.latitude, city.longitude)) {
+    throw new Error('Invalid geographic coordinates for city.');
+  }
+
+  const tz = encodeURIComponent(API_CONFIG.timezone);
+  const aqUrl = `${API_CONFIG.openMeteoAirQualityUrl}?latitude=${city.latitude}&longitude=${city.longitude}&current=pm10,pm2_5,nitrogen_dioxide,sulphur_dioxide,ozone&hourly=pm10,pm2_5,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=${tz}&forecast_days=1`;
+  const wxUrl = `${API_CONFIG.openMeteoWeatherUrl}?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=${tz}`;
+
+  if (!isSafeHttpsUrl(aqUrl) || !isSafeHttpsUrl(wxUrl)) {
+    throw new Error('Blocked unsafe telemetry request URL.');
+  }
 
   const [aqResult, wxResult] = await Promise.allSettled([
     fetch(aqUrl, { signal }).then(async (res) => {
@@ -139,17 +161,13 @@ export async function fetchLiveCityAirQuality(
     throw aqResult.reason;
   }
 
-  const aqData = aqResult.value;
-  if (!aqData || typeof aqData !== 'object') {
-    throw new Error('Open-Meteo returned an invalid JSON payload.');
-  }
-
-  const current = aqData.current;
-  const hasValidPm25 = typeof current?.pm2_5 === 'number' && Number.isFinite(current.pm2_5);
-  const hasValidPm10 = typeof current?.pm10 === 'number' && Number.isFinite(current.pm10);
-  if (!current || (!hasValidPm25 && !hasValidPm10)) {
+  const aqRaw: unknown = aqResult.value;
+  if (!isValidOpenMeteoAirQualityPayload(aqRaw)) {
     throw new Error('Open-Meteo returned incomplete current particulate data.');
   }
+
+  const aqData = aqRaw as OpenMeteoAirQualityResponse;
+  const current = aqData.current!;
 
   const pollutants: PollutantBase = {
     pm25: Math.round(safeNum(current.pm2_5, city.pollutants.pm25) * 10) / 10,
@@ -169,7 +187,7 @@ export async function fetchLiveCityAirQuality(
     const hSo2 = hourly?.sulphur_dioxide?.[hr];
     const hO3 = hourly?.ozone?.[hr];
 
-    if (hPm25 == null && hPm10 == null) {
+    if ((hPm25 === null || hPm25 === undefined) && (hPm10 === null || hPm10 === undefined)) {
       return naqi.aqi;
     }
 

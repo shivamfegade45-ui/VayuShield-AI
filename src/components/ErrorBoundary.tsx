@@ -1,3 +1,4 @@
+/** @module components/ErrorBoundary — Root React error boundary providing a calm recovery screen. */
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 

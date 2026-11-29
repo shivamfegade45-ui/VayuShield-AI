@@ -1,3 +1,4 @@
+/** @module components/HomePurificationGuide — Low-cost indoor air purification checklist, ventilation timer, and plant cards. */
 import { Clock, Home, Leaf, RotateCcw, ShieldCheck, Wind } from 'lucide-react';
 import { AppLanguage } from '../types/vayu';
 import { getSmartVentilationAdvice } from '../utils/aqiLogic';
@@ -13,6 +14,11 @@ interface HomePurificationGuideProps {
   language: AppLanguage;
 }
 
+/**
+ * Renders the Low-Cost Home Air Purification Guide featuring a dynamic city-aware
+ * ventilation timer, interactive Indian household checklist with Home Protection Score,
+ * and NASA-studied indoor air purifying plant cards.
+ */
 export function HomePurificationGuide({
   cityName,
   aqi,
@@ -177,9 +183,10 @@ export function HomePurificationGuide({
                   >
                     <input
                       type="checkbox"
+                      aria-label={item.text}
                       checked={checked}
                       onChange={() => onToggleItem(item.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0D9488] accent-[#0D9488] cursor-pointer shrink-0"
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0D9488] accent-[#0D9488] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">

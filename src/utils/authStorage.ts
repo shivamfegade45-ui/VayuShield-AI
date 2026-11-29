@@ -1,3 +1,5 @@
+/** @module utils/authStorage — Client-side authentication, salted credential hashing, and guarded localStorage sessions. */
+import { INPUT_LIMITS, STORAGE_KEYS } from '../constants/config';
 import {
   AuthErrorCode,
   AuthSession,
@@ -5,9 +7,10 @@ import {
   FamilyProfileId,
   StoredUserAccount,
 } from '../types/vayu';
+import { safeJsonParse, sanitizeTextInput } from './security';
 
-export const AUTH_USERS_STORAGE_KEY = 'vayushield_users_v1';
-export const AUTH_SESSION_STORAGE_KEY = 'vayushield_session_v1';
+export const AUTH_USERS_STORAGE_KEY = STORAGE_KEYS.authUsers;
+export const AUTH_SESSION_STORAGE_KEY = STORAGE_KEYS.authSession;
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -42,6 +45,27 @@ function resolveStorage(storage?: StorageLike): StorageLike | null {
     return null;
   }
   return null;
+}
+
+function isStoredUserAccount(value: unknown): value is StoredUserAccount {
+  if (!value || typeof value !== 'object') return false;
+  const u = value as Record<string, unknown>;
+  return (
+    typeof u.id === 'string' &&
+    typeof u.email === 'string' &&
+    typeof u.passwordHash === 'string' &&
+    typeof u.name === 'string'
+  );
+}
+
+function isStoredUserList(value: unknown): value is StoredUserAccount[] {
+  return Array.isArray(value);
+}
+
+function isAuthSession(value: unknown): value is AuthSession {
+  if (!value || typeof value !== 'object') return false;
+  const s = value as Record<string, unknown>;
+  return typeof s.name === 'string' && typeof s.userId === 'string';
 }
 
 /** Trims whitespace and normalizes an email address to lowercase. */
@@ -82,17 +106,8 @@ export function getStoredUsers(storage?: StorageLike): StoredUserAccount[] {
   if (!store) return [];
   try {
     const raw = store.getItem(AUTH_USERS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (u): u is StoredUserAccount =>
-        Boolean(u) &&
-        typeof u === 'object' &&
-        typeof (u as StoredUserAccount).id === 'string' &&
-        typeof (u as StoredUserAccount).email === 'string' &&
-        typeof (u as StoredUserAccount).passwordHash === 'string',
-    );
+    const parsed = safeJsonParse<StoredUserAccount[]>(raw, isStoredUserList, []);
+    return parsed.filter(isStoredUserAccount);
   } catch {
     return [];
   }
@@ -116,12 +131,7 @@ export function getActiveSession(storage?: StorageLike): AuthSession | null {
   if (!store) return null;
   try {
     const raw = store.getItem(AUTH_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AuthSession;
-    if (!parsed || typeof parsed.name !== 'string' || typeof parsed.userId !== 'string') {
-      return null;
-    }
-    return parsed;
+    return safeJsonParse<AuthSession | null>(raw, isAuthSession, null);
   } catch {
     return null;
   }
@@ -145,7 +155,7 @@ export function registerUser(
   input: RegisterInput,
   storage?: StorageLike,
 ): AuthActionResult {
-  const cleanName = input.name.trim();
+  const cleanName = sanitizeTextInput(input.name, INPUT_LIMITS.maxNameLength);
   const cleanEmail = normalizeEmail(input.email);
 
   if (cleanName.length < 2) {

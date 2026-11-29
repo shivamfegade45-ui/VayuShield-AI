@@ -1,3 +1,4 @@
+/** @module components/AuthModal — Client-side Login, Sign Up, and 1-click Guest Demo authentication modal. */
 import { FormEvent, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, LogIn, UserCheck, UserPlus, X } from 'lucide-react';
@@ -8,6 +9,7 @@ import {
   CityId,
   FamilyProfileId,
 } from '../types/vayu';
+import { INPUT_LIMITS } from '../constants/config';
 import { FAMILY_PROFILES, INDIAN_CITIES } from '../data/indianCities';
 import {
   UI_TRANSLATIONS,
@@ -31,6 +33,10 @@ interface AuthModalProps {
 
 type AuthTab = 'login' | 'signup';
 
+/**
+ * Client-side Login, Sign Up, and 1-click Guest Demo authentication modal
+ * with localized validation and automatic loading of saved city & family profile defaults.
+ */
 export function AuthModal({
   isOpen,
   onClose,
@@ -163,6 +169,7 @@ export function AuthModal({
           <button
             type="button"
             role="tab"
+            aria-label={t.loginTab}
             aria-selected={activeTab === 'login'}
             onClick={() => handleTabChange('login')}
             className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
@@ -177,6 +184,7 @@ export function AuthModal({
           <button
             type="button"
             role="tab"
+            aria-label={t.signUpTab}
             aria-selected={activeTab === 'signup'}
             onClick={() => handleTabChange('signup')}
             className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
@@ -212,7 +220,7 @@ export function AuthModal({
               <input
                 id="auth-name"
                 type="text"
-                maxLength={80}
+                maxLength={INPUT_LIMITS.maxNameLength}
                 aria-label={t.nameLabel}
                 value={name}
                 onChange={(e) => {
@@ -236,7 +244,7 @@ export function AuthModal({
             <input
               id="auth-email"
               type="email"
-              maxLength={120}
+              maxLength={INPUT_LIMITS.maxEmailLength}
               aria-label={t.emailLabel}
               value={email}
               onChange={(e) => {
@@ -259,7 +267,7 @@ export function AuthModal({
             <input
               id="auth-password"
               type="password"
-              maxLength={128}
+              maxLength={INPUT_LIMITS.maxPasswordLength}
               aria-label={t.passwordLabel}
               value={password}
               onChange={(e) => {
@@ -283,9 +291,10 @@ export function AuthModal({
                 </label>
                 <select
                   id="auth-city"
+                  aria-label={t.defaultCityLabel}
                   value={defaultCityId}
                   onChange={(e) => setDefaultCityId(e.target.value as CityId)}
-                  className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-[#0F172A] dark:text-slate-100 focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+                  className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-[#0F172A] dark:text-slate-100 focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
                   {INDIAN_CITIES.map((city) => (
                     <option key={city.id} value={city.id}>
@@ -304,9 +313,10 @@ export function AuthModal({
                 </label>
                 <select
                   id="auth-profile"
+                  aria-label={t.defaultProfileLabel}
                   value={defaultProfileId}
                   onChange={(e) => setDefaultProfileId(e.target.value as FamilyProfileId)}
-                  className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-[#0F172A] dark:text-slate-100 focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+                  className="w-full min-h-10 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-[#0F172A] dark:text-slate-100 focus:border-[#0D9488] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
                   {FAMILY_PROFILES.map((profile) => (
                     <option key={profile.id} value={profile.id}>

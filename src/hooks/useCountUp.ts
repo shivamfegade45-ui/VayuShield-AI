@@ -1,6 +1,11 @@
+/** @module hooks/useCountUp — Reduced-motion-safe tabular numeric count-up animation hook. */
 import { useEffect, useRef, useState } from 'react';
 import { interpolateRoundedValue } from '../utils/animationMath';
 
+/**
+ * Animates numeric values smoothly using `requestAnimationFrame` while
+ * immediately snapping when the user prefers reduced motion.
+ */
 export function useCountUp(target: number, durationMs = 560): number {
   const prefersReduced =
     typeof window !== 'undefined' &&

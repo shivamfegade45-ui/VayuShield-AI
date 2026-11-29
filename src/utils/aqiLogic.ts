@@ -1,3 +1,11 @@
+/** @module utils/aqiLogic — Official India CPCB NAQI sub-index formulas, diurnal forecasting, and readiness rules. */
+import {
+  AQI_THRESHOLDS,
+  CPCB_24H_LIMITS,
+  CPCB_NAQI_BREAKPOINTS,
+  WHO_24H_LIMITS,
+  type NaqiBreakpoint,
+} from '../constants/config';
 import {
   AqiCategoryInfo,
   ChecklistItem,
@@ -10,41 +18,25 @@ import {
   VentilationAdvice,
 } from '../types/vayu';
 
-/** WHO 2021 24-hour / short-term air quality guideline thresholds (µg/m³). */
-export const WHO_24H_LIMITS: Record<keyof PollutantBase, number> = {
-  pm25: 15,
-  pm10: 45,
-  no2: 25,
-  so2: 40,
-  o3: 100,
-};
-
-/** India CPCB National Ambient Air Quality Standards (24-hour limits, µg/m³). */
-export const CPCB_24H_LIMITS: Record<keyof PollutantBase, number> = {
-  pm25: 60,
-  pm10: 100,
-  no2: 80,
-  so2: 80,
-  o3: 100,
-};
+export { CPCB_24H_LIMITS, CPCB_NAQI_BREAKPOINTS, WHO_24H_LIMITS, type NaqiBreakpoint };
 
 /**
  * Clamps any numeric AQI value into the valid 0–500 Indian NAQI scale.
  * Returns `0` for non-finite inputs such as `NaN` or `Infinity`.
  */
 export function clampAqi(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(500, Math.round(value)));
+  if (!Number.isFinite(value)) return AQI_THRESHOLDS.min;
+  return Math.max(AQI_THRESHOLDS.min, Math.min(AQI_THRESHOLDS.max, Math.round(value)));
 }
 
 /**
- * Indian National Air Quality Index (NAQI / CPCB) classification
+ * Indian National Air Quality Index (NAQI / CPCB) classification.
  * Emergency banner triggers when AQI > 300 (Very Poor / Severe).
  */
 export function getAqiCategory(rawAqi: number): AqiCategoryInfo {
   const aqi = clampAqi(rawAqi);
 
-  if (aqi <= 50) {
+  if (aqi <= AQI_THRESHOLDS.goodMax) {
     return {
       name: 'Good',
       rangeLabel: '0–50',
@@ -58,7 +50,7 @@ export function getAqiCategory(rawAqi: number): AqiCategoryInfo {
     };
   }
 
-  if (aqi <= 100) {
+  if (aqi <= AQI_THRESHOLDS.satisfactoryMax) {
     return {
       name: 'Satisfactory',
       rangeLabel: '51–100',
@@ -72,7 +64,7 @@ export function getAqiCategory(rawAqi: number): AqiCategoryInfo {
     };
   }
 
-  if (aqi <= 200) {
+  if (aqi <= AQI_THRESHOLDS.moderateMax) {
     return {
       name: 'Moderate',
       rangeLabel: '101–200',
@@ -86,7 +78,7 @@ export function getAqiCategory(rawAqi: number): AqiCategoryInfo {
     };
   }
 
-  if (aqi <= 300) {
+  if (aqi <= AQI_THRESHOLDS.poorMax) {
     return {
       name: 'Poor',
       rangeLabel: '201–300',
@@ -100,7 +92,7 @@ export function getAqiCategory(rawAqi: number): AqiCategoryInfo {
     };
   }
 
-  if (aqi <= 400) {
+  if (aqi <= AQI_THRESHOLDS.veryPoorMax) {
     return {
       name: 'Very Poor',
       rangeLabel: '301–400',
@@ -138,59 +130,6 @@ function getPollutantStatus(
   return 'Critical';
 }
 
-export interface NaqiBreakpoint {
-  cLow: number;
-  cHigh: number;
-  iLow: number;
-  iHigh: number;
-}
-
-/**
- * Official CPCB National Air Quality Index (NAQI) continuous breakpoints
- */
-export const CPCB_NAQI_BREAKPOINTS: Record<keyof PollutantBase, NaqiBreakpoint[]> = {
-  pm25: [
-    { cLow: 0, cHigh: 30, iLow: 0, iHigh: 50 },
-    { cLow: 30, cHigh: 60, iLow: 51, iHigh: 100 },
-    { cLow: 60, cHigh: 90, iLow: 101, iHigh: 200 },
-    { cLow: 90, cHigh: 120, iLow: 201, iHigh: 300 },
-    { cLow: 120, cHigh: 250, iLow: 301, iHigh: 400 },
-    { cLow: 250, cHigh: 380, iLow: 401, iHigh: 500 },
-  ],
-  pm10: [
-    { cLow: 0, cHigh: 50, iLow: 0, iHigh: 50 },
-    { cLow: 50, cHigh: 100, iLow: 51, iHigh: 100 },
-    { cLow: 100, cHigh: 250, iLow: 101, iHigh: 200 },
-    { cLow: 250, cHigh: 350, iLow: 201, iHigh: 300 },
-    { cLow: 350, cHigh: 430, iLow: 301, iHigh: 400 },
-    { cLow: 430, cHigh: 600, iLow: 401, iHigh: 500 },
-  ],
-  no2: [
-    { cLow: 0, cHigh: 40, iLow: 0, iHigh: 50 },
-    { cLow: 40, cHigh: 80, iLow: 51, iHigh: 100 },
-    { cLow: 80, cHigh: 180, iLow: 101, iHigh: 200 },
-    { cLow: 180, cHigh: 280, iLow: 201, iHigh: 300 },
-    { cLow: 280, cHigh: 400, iLow: 301, iHigh: 400 },
-    { cLow: 400, cHigh: 520, iLow: 401, iHigh: 500 },
-  ],
-  so2: [
-    { cLow: 0, cHigh: 40, iLow: 0, iHigh: 50 },
-    { cLow: 40, cHigh: 80, iLow: 51, iHigh: 100 },
-    { cLow: 80, cHigh: 380, iLow: 101, iHigh: 200 },
-    { cLow: 380, cHigh: 800, iLow: 201, iHigh: 300 },
-    { cLow: 800, cHigh: 1600, iLow: 301, iHigh: 400 },
-    { cLow: 1600, cHigh: 2400, iLow: 401, iHigh: 500 },
-  ],
-  o3: [
-    { cLow: 0, cHigh: 50, iLow: 0, iHigh: 50 },
-    { cLow: 50, cHigh: 100, iLow: 51, iHigh: 100 },
-    { cLow: 100, cHigh: 168, iLow: 101, iHigh: 200 },
-    { cLow: 168, cHigh: 208, iLow: 201, iHigh: 300 },
-    { cLow: 208, cHigh: 748, iLow: 301, iHigh: 400 },
-    { cLow: 748, cHigh: 1000, iLow: 401, iHigh: 500 },
-  ],
-};
-
 /**
  * Computes the individual CPCB NAQI sub-index (0–500) for a single pollutant
  * concentration (µg/m³) via piecewise linear breakpoint interpolation.
@@ -210,7 +149,7 @@ export function calculatePollutantSubIndex(
       return clampAqi(sub);
     }
   }
-  return 500;
+  return AQI_THRESHOLDS.max;
 }
 
 /**

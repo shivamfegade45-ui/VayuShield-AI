@@ -76,17 +76,30 @@ flowchart LR
 
 ---
 
-## Tech Stack
+## 5. Security & Accessibility Practices
 
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (`motion/react`), Lucide Icons
-- **Backend Proxy**: Node.js, Express 4, `@google/genai` SDK (`gemini-4-hydrogen` + resilient fallback)
-- **External Data**: Open-Meteo Air Quality API, Open-Meteo Weather Forecast API, Open-Meteo Geocoding API
-- **Testing & CI**: Vitest, Testing Library (`@testing-library/react`), `jsdom`, GitHub Actions (`tsc --noEmit` + `npm test` + `npm run build`)
+### Security Architecture (`src/utils/security.ts`, `index.html`, `server.ts`)
+- **Zero-Trust Input Sanitization**: `sanitizeTextInput` strips `<script>`/`<style>` blocks, HTML tags, ASCII control characters, and role-spoof prompt patterns while enforcing centralized bounds (`INPUT_LIMITS` in `src/constants/config.ts`). `validateCityQuery` filters geocoding queries before URL construction.
+- **External Request Validation**: `isSafeHttpsUrl` enforces HTTPS-only transport, blocks private/loopback/link-local hostnames, and restricts external telemetry calls strictly to allowlisted Open-Meteo domains (`API_CONFIG.allowedExternalHosts`), paired with coordinate range validation (`isSafeCoordinate`).
+- **Guarded Persistence**: `safeJsonParse` paired with `isBooleanRecord` and account/session runtime type guards prevents malformed storage entries and rejects prototype-pollution keys (`__proto__`, `constructor`, `prototype`).
+- **Server-Side Secret Isolation & CSP**: `GEMINI_API_KEY` is consumed solely in `server.ts` via `process.env`; `.env*` secrets are excluded in `.gitignore`. `index.html` applies strict `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin` headers.
+
+### Accessibility (WCAG AA)
+- **Keyboard & Focus Navigation**: Includes a skip-to-content link (`#main-content`), explicit `focus-visible` teal rings (`#0D9488`) on every button, preset pill, `<input>`, `<select>`, and checkbox, plus `Escape` key dismissal on modals.
+- **Screen-Reader Semantics & Live Updates**: Every control has explicit `aria-label` or bound `<label>`, stateful tabs/toggles expose `aria-selected` / `aria-pressed` / `aria-expanded`, and dynamic telemetry/AI panels announce updates via `aria-live="polite"` and `aria-busy`.
+- **Motion & Contrast**: Uses high-contrast slate typography (`#0F172A` / `#475569` on `#F8FAFC` and `#FFFFFF`) and honors `prefers-reduced-motion` across count-ups and staggered transitions.
 
 ---
 
-## Local Setup & Testing
+## 6. Testing & Setup Instructions
 
+### Tech Stack
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (`motion/react`), Lucide Icons
+- **Backend Proxy**: Node.js, Express 4, `@google/genai` SDK (`gemini-4-hydrogen` + resilient fallback)
+- **External Data**: Open-Meteo Air Quality API, Open-Meteo Weather Forecast API, Open-Meteo Geocoding API
+- **Testing & Quality**: Vitest, Testing Library (`@testing-library/react`), `jsdom`, ESLint (`@typescript-eslint/no-explicit-any`, `no-unused-vars`), Prettier, GitHub Actions (Node 20)
+
+### Local Setup, Verification & CI Commands
 ```bash
 # 1. Install dependencies
 npm install
@@ -97,8 +110,12 @@ cp .env.example .env
 # 3. Start local full-stack development server (http://localhost:3000)
 npm run dev
 
-# 4. Run strict TypeScript check, automated Vitest suite, and production build
+# 4. Run strict TypeScript check, ESLint, Vitest unit/hook suite, and production build
+npx tsc --noEmit
 npm run lint
 npm test
 npm run build
 ```
+
+All pull requests and pushes to `main` automatically run strict TypeScript checking (`npx tsc --noEmit`), full deterministic Vitest tests (`npm test`), and the Vite production bundle (`npm run build`) on Node.js 20 via `.github/workflows/ci.yml`.
+

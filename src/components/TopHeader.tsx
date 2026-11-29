@@ -1,3 +1,4 @@
+/** @module components/TopHeader — Sticky top navbar with language switcher, auth pill, and theme toggle. */
 import { LogIn, LogOut, Moon, Sun, User } from 'lucide-react';
 import { AppLanguage, AuthSession } from '../types/vayu';
 import { UI_TRANSLATIONS } from '../i18n/translations';
@@ -19,6 +20,10 @@ const LANGUAGE_OPTIONS: Array<{ id: AppLanguage; label: string }> = [
   { id: 'mr', label: 'मराठी' },
 ];
 
+/**
+ * Sticky minimalist top navigation bar with section links, EN/हिंदी/मराठी language
+ * switcher, client auth controls, and light/dark mode toggle.
+ */
 export function TopHeader({
   theme,
   onToggleTheme,

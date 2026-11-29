@@ -1,3 +1,4 @@
+/** @module services/openMeteo.test — Unit tests for Open-Meteo telemetry ingestion and geocoding filters. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INDIAN_CITIES } from '../data/indianCities';
 import { fetchLiveCityAirQuality, searchIndianCities } from './openMeteo';

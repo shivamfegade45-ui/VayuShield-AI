@@ -1,3 +1,4 @@
+/** @module utils/animationMath — Deterministic easing, interpolation, and semicircular AQI gauge geometry math. */
 /** Clamps an animation progress scalar into the `[0, 1]` interval. */
 export function clampProgress(t: number): number {
   if (!Number.isFinite(t)) return 0;

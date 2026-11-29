@@ -1,3 +1,4 @@
+/** @module components/HealthPlanSection — Gemini AI 4-pillar daily health plan and loading skeleton. */
 import {
   Activity,
   Apple,
@@ -48,6 +49,10 @@ function PriorityTag({
   );
 }
 
+/**
+ * Renders the Gemini-generated 4-pillar daily family protection plan with smooth
+ * shimmer skeleton states, error recovery, and personalized greeting badges.
+ */
 export function HealthPlanSection({
   cityName,
   aqi,
@@ -153,7 +158,7 @@ export function HealthPlanSection({
         </div>
       )}
 
-      <div aria-live="polite">
+      <div role="status" aria-live="polite">
       {loading ? (
         <div
           data-testid="health-plan-skeleton"

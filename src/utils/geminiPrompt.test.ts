@@ -1,3 +1,4 @@
+/** @module utils/geminiPrompt.test — Prompt injection sanitization, schema validation, and error mapping tests. */
 import { describe, expect, it } from 'vitest';
 import { FAMILY_PROFILES } from '../data/indianCities';
 import {

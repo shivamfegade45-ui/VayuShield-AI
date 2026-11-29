@@ -1,3 +1,4 @@
+/** @module utils/animationMath.test — Deterministic unit tests for gauge stroke geometry and easing math. */
 import { describe, expect, it } from 'vitest';
 import {
   computeGaugeGeometry,

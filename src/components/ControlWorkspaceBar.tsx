@@ -1,3 +1,4 @@
+/** @module components/ControlWorkspaceBar — City presets, geocoding search, Custom AQI slider, and profile selector. */
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Search, SlidersHorizontal, Users, X } from 'lucide-react';
 import {
@@ -11,6 +12,7 @@ import {
 } from '../types/vayu';
 import { clampAqi, getAqiCategory } from '../utils/aqiLogic';
 import { searchIndianCities } from '../services/openMeteo';
+import { API_CONFIG, AQI_THRESHOLDS, INPUT_LIMITS } from '../constants/config';
 import {
   UI_TRANSLATIONS,
   getLocalizedCategory,
@@ -36,6 +38,10 @@ interface ControlWorkspaceBarProps {
   language: AppLanguage;
 }
 
+/**
+ * Primary workspace control bar for switching live vs. simulated AQI modes,
+ * picking or searching Indian cities, and choosing the household clinical profile.
+ */
 export function ControlWorkspaceBar({
   cities,
   activeCity,
@@ -98,7 +104,7 @@ export function ControlWorkspaceBar({
       } finally {
         setSearching(false);
       }
-    }, 300);
+    }, API_CONFIG.citySearchDebounceMs);
 
     return () => {
       clearTimeout(timer);
@@ -209,7 +215,7 @@ export function ControlWorkspaceBar({
                 <input
                   id="city-search-input"
                   type="text"
-                  maxLength={80}
+                  maxLength={INPUT_LIMITS.maxCitySearchLength}
                   aria-label={t.searchLabel}
                   value={searchQuery}
                   onFocus={() => {
@@ -262,8 +268,9 @@ export function ControlWorkspaceBar({
                         type="button"
                         role="option"
                         aria-selected={false}
+                        aria-label={`${res.name}, ${res.state}`}
                         onClick={() => handlePickResult(res)}
-                        className="flex w-full min-h-10 items-center justify-between border-b last:border-b-0 border-[#E2E8F0] dark:border-slate-800 px-3.5 py-2 text-left text-xs hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="flex w-full min-h-10 items-center justify-between border-b last:border-b-0 border-[#E2E8F0] dark:border-slate-800 px-3.5 py-2 text-left text-xs hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488]"
                       >
                         <span className="font-semibold text-[#0F172A] dark:text-slate-100">
                           {res.name}
@@ -293,6 +300,7 @@ export function ControlWorkspaceBar({
                   type="button"
                   onClick={() => onSelectCity(city.id)}
                   aria-pressed={selected}
+                  aria-label={`${localizedCity}, AQI ${displayAqi}, ${localizedCat.name}`}
                   className={`flex min-h-12 flex-col items-start justify-between rounded-lg border px-3.5 py-2.5 text-left transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                     selected
                       ? 'border-[#0D9488] dark:border-teal-400 bg-[#F0FDFA] dark:bg-teal-950/50 text-[#0F172A] dark:text-slate-50'
@@ -361,8 +369,8 @@ export function ControlWorkspaceBar({
                 id="custom-aqi-slider"
                 type="range"
                 aria-label={t.simulatedAqiLevel}
-                min={10}
-                max={500}
+                min={AQI_THRESHOLDS.sliderMin}
+                max={AQI_THRESHOLDS.max}
                 step={1}
                 value={customAqiValue}
                 onChange={(e) => onChangeCustomAqi(clampAqi(Number(e.target.value)))}

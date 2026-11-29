@@ -1,3 +1,4 @@
+/** @module components/AqiGaugeAndPollutants — Semicircle NAQI gauge, live badge, and WHO/CPCB pollutant breakdown. */
 import {
   Droplets,
   RefreshCw,
@@ -53,6 +54,10 @@ function formatUpdatedClock(iso: string | null): string {
   }
 }
 
+/**
+ * Displays the animated semicircular Indian CPCB NAQI gauge, live Open-Meteo status
+ * indicator, local meteorology, and 5 pollutant concentration cards benchmarked against WHO/CPCB limits.
+ */
 export function AqiGaugeAndPollutants({
   city,
   activeAqi,
@@ -123,6 +128,7 @@ export function AqiGaugeAndPollutants({
 
           {/* Live Status Indicator + Manual Refresh Button */}
           <div
+            role="status"
             aria-live="polite"
             className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] dark:border-slate-800 pt-3"
           >
@@ -252,7 +258,7 @@ export function AqiGaugeAndPollutants({
               </text>
             </svg>
 
-            <div aria-live="polite" className="mt-1 flex flex-col items-center text-center">
+            <div role="status" aria-live="polite" className="mt-1 flex flex-col items-center text-center">
               <span
                 data-testid="active-aqi-value"
                 className="font-mono tabular-nums text-5xl font-bold tracking-tight text-[#0F172A] dark:text-white"

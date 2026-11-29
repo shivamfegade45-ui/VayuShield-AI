@@ -1,3 +1,4 @@
+/** @module components/ForecastChart — 24-hour winter smog forecast chart with safest outdoor window detection. */
 import { useState } from 'react';
 import { Clock, SunMedium, AlertCircle } from 'lucide-react';
 import { AppLanguage, ForecastSummary } from '../types/vayu';
@@ -10,6 +11,10 @@ interface ForecastChartProps {
   language: AppLanguage;
 }
 
+/**
+ * Interactive 24-hour diurnal winter smog chart highlighting the midday safest
+ * outdoor window and peak smog inversion hours with keyboard-accessible hour controls.
+ */
 export function ForecastChart({ cityName, forecast, language }: ForecastChartProps) {
   const t = UI_TRANSLATIONS[language].forecast;
   const defaultHour = forecast.points.find((p) => p.isSafestWindow)?.hour ?? 13;

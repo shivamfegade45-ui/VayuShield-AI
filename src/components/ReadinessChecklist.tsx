@@ -1,3 +1,4 @@
+/** @module components/ReadinessChecklist — Context-aware commute and school readiness checklist. */
 import { CheckSquare, RotateCcw } from 'lucide-react';
 import { AppLanguage, ChecklistItem } from '../types/vayu';
 import { UI_TRANSLATIONS } from '../i18n/translations';
@@ -11,6 +12,10 @@ interface ReadinessChecklistProps {
   language: AppLanguage;
 }
 
+/**
+ * Interactive Commute & School Readiness checklist tailored to the selected
+ * vulnerable family profile and real-time AQI severity, with live completion tracking.
+ */
 export function ReadinessChecklist({
   items,
   checkedIds,
@@ -94,9 +99,10 @@ export function ReadinessChecklist({
                 >
                   <input
                     type="checkbox"
+                    aria-label={item.text}
                     checked={checked}
                     onChange={() => onToggleItem(item.id)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0D9488] accent-[#0D9488] cursor-pointer shrink-0"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0D9488] accent-[#0D9488] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

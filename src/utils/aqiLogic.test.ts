@@ -1,3 +1,4 @@
+/** @module utils/aqiLogic.test — Boundary unit tests for India CPCB NAQI scoring and ventilation advice. */
 import { describe, expect, it } from 'vitest';
 import { INDIAN_CITIES } from '../data/indianCities';
 import {

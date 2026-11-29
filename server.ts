@@ -227,7 +227,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`VayuShield AI server running at http://localhost:${PORT}`);
+    process.stdout.write(`VayuShield AI server running at http://localhost:${PORT}\n`);
   });
 }
 

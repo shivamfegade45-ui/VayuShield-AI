@@ -1,20 +1,23 @@
+/** @module utils/geminiPrompt — Prompt builders, payload validation, and response guards for Gemini endpoints. */
+import { INPUT_LIMITS } from '../constants/config';
 import type {
   AppLanguage,
   HealthPlanPillar,
   PersonalizedHealthPlan,
 } from '../types/vayu';
+import { sanitizeTextInput } from './security';
 
 /** Maximum allowed character length for a user Copilot question. */
-export const MAX_CHAT_MESSAGE_LENGTH = 500;
+export const MAX_CHAT_MESSAGE_LENGTH = INPUT_LIMITS.maxCopilotMessageLength;
 
 /** Maximum allowed character length for each historical turn sent to Gemini. */
-export const MAX_HISTORY_ITEM_LENGTH = 600;
+export const MAX_HISTORY_ITEM_LENGTH = INPUT_LIMITS.maxHistoryItemLength;
 
 /** Maximum number of recent turns kept in the Copilot prompt context. */
-export const MAX_HISTORY_TURNS = 6;
+export const MAX_HISTORY_TURNS = INPUT_LIMITS.maxHistoryTurns;
 
 /** Maximum allowed length for short metadata strings such as city or profile labels. */
-export const MAX_CONTEXT_FIELD_LENGTH = 100;
+export const MAX_CONTEXT_FIELD_LENGTH = INPUT_LIMITS.maxContextFieldLength;
 
 export interface HealthPlanRequestPayload {
   cityName: string;
@@ -52,33 +55,14 @@ export interface CopilotRequestPayload {
 }
 
 /**
- * Strips ASCII control characters, neutralizes XML/prompt boundary tags and
- * markdown role prefixes, collapses excess whitespace, and enforces a strict
- * maximum character length before interpolating untrusted input into prompts.
+ * Strips HTML/script tags, ASCII control characters, and prompt-injection delimiters,
+ * then enforces a strict character cap before interpolating untrusted input into prompts.
  */
 export function sanitizePromptInput(
   raw: unknown,
-  maxLength = MAX_CHAT_MESSAGE_LENGTH,
+  maxLength: number = MAX_CHAT_MESSAGE_LENGTH,
 ): string {
-  if (typeof raw !== 'string') return '';
-
-  // Remove non-printable ASCII control bytes except standard spaces/newlines
-  let cleaned = raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
-
-  // Neutralize angle-bracket prompt delimiter tags and common role-spoof prefixes
-  cleaned = cleaned
-    .replace(/<\/?(system|assistant|developer|instructions|prompt|tool)[^>]*>/gi, ' ')
-    .replace(/^\s*(system|developer|assistant)\s*:/gim, '')
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/[ \t]{2,}/g, ' ')
-    .trim();
-
-  if (cleaned.length > maxLength) {
-    cleaned = cleaned.slice(0, maxLength).trim();
-  }
-
-  return cleaned;
+  return sanitizeTextInput(raw, maxLength);
 }
 
 /**

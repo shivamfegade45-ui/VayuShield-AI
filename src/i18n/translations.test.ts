@@ -1,3 +1,4 @@
+/** @module i18n/translations.test — Multilingual key parity and helper tests across EN, HI, and MR. */
 import { describe, expect, it } from 'vitest';
 import {
   UI_TRANSLATIONS,

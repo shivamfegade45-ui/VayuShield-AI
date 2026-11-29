@@ -1,3 +1,4 @@
+/** @module i18n/translations — English, Hindi, and Marathi translation dictionaries and localization helpers. */
 import {
   AirPurifyingPlant,
   AppLanguage,
@@ -1092,6 +1093,7 @@ const CITY_NAME_TRANSLATIONS: Record<string, Record<AppLanguage, string>> = {
   bengaluru: { en: 'Bengaluru', hi: 'बेंगलुरु', mr: 'बेंगळुरू' },
 };
 
+/** Returns the localized display name for a preset Indian city, falling back to `fallbackName`. */
 export function getLocalizedCityName(cityId: string, fallbackName: string, lang: AppLanguage): string {
   return CITY_NAME_TRANSLATIONS[cityId]?.[lang] ?? fallbackName;
 }
@@ -1134,6 +1136,7 @@ const SMOG_NOTES_TRANSLATIONS: Record<string, Record<AppLanguage, string>> = {
   },
 };
 
+/** Returns the localized winter smog dispersion summary for a preset Indian city. */
 export function getLocalizedSmogNote(cityId: string, fallbackNote: string, lang: AppLanguage): string {
   return SMOG_NOTES_TRANSLATIONS[cityId]?.[lang] ?? fallbackNote;
 }
@@ -1229,6 +1232,7 @@ const CATEGORY_TRANSLATIONS: Record<
   },
 };
 
+/** Returns the localized CPCB NAQI category label and clinical risk summary. */
 export function getLocalizedCategory(
   name: AqiCategoryName,
   lang: AppLanguage,
@@ -1344,6 +1348,7 @@ const PROFILE_TRANSLATIONS: Record<
   },
 };
 
+/** Returns localized labels and clinical focus guidance for a vulnerable family profile. */
 export function getLocalizedProfile(
   id: FamilyProfileId,
   lang: AppLanguage,
@@ -1437,6 +1442,7 @@ const POLLUTANT_STATUS_TRANSLATIONS: Record<
   Critical: { en: 'Critical', hi: 'अति गंभीर', mr: 'अत्यंत गंभीर' },
 };
 
+/** Returns localized pollutant name, health impact text, and WHO/CPCB status badge label. */
 export function getLocalizedPollutantText(
   key: keyof PollutantBase,
   status: PollutantMetric['status'],
@@ -1636,6 +1642,7 @@ const CHECKLIST_ITEM_TRANSLATIONS: Record<
   },
 };
 
+/** Localizes a context-adapted readiness checklist item into the active UI language. */
 export function localizeChecklistItem(
   item: ChecklistItem,
   aqi: number,

@@ -1,8 +1,11 @@
+/** @module components/CopilotAssistant — Language-aware clinical Q&A assistant backed by /api/copilot. */
 import { FormEvent, useRef, useState } from 'react';
 import { MessageSquareHeart, Send, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { API_CONFIG, INPUT_LIMITS } from '../constants/config';
 import { AppLanguage, ChatMessage } from '../types/vayu';
 import { UI_TRANSLATIONS } from '../i18n/translations';
+import { sanitizeTextInput } from '../utils/security';
 
 interface CopilotAssistantProps {
   cityName: string;
@@ -53,6 +56,10 @@ function FormattedReply({ content }: { content: string }) {
   );
 }
 
+/**
+ * Interactive "Ask VayuShield" clinical Q&A assistant backed by `/api/copilot`.
+ * Sanitizes questions locally, maintains context-aware history, and responds in the active language.
+ */
 export function CopilotAssistant({
   cityName,
   aqi,
@@ -70,7 +77,7 @@ export function CopilotAssistant({
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
 
   async function sendQuestion(questionText: string) {
-    const trimmed = questionText.trim().slice(0, 500);
+    const trimmed = sanitizeTextInput(questionText, INPUT_LIMITS.maxCopilotMessageLength);
     if (!trimmed || isSending) return;
 
     const userMsg: ChatMessage = {
@@ -90,7 +97,7 @@ export function CopilotAssistant({
     }, 50);
 
     try {
-      const response = await fetch('/api/copilot', {
+      const response = await fetch(API_CONFIG.copilotEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -210,6 +217,7 @@ export function CopilotAssistant({
         {/* Conversation Thread */}
         <div
           data-testid="copilot-thread"
+          role="status"
           aria-live="polite"
           className="mt-5 max-h-[340px] min-h-[180px] overflow-y-auto space-y-3 rounded-lg border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-950/40 p-4"
         >
@@ -280,7 +288,7 @@ export function CopilotAssistant({
         <input
           id="copilot-input"
           type="text"
-          maxLength={500}
+          maxLength={INPUT_LIMITS.maxCopilotMessageLength}
           aria-label={t.inputLabel}
           value={input}
           onChange={(e) => setInput(e.target.value)}

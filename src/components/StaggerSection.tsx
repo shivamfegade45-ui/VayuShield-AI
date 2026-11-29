@@ -1,3 +1,4 @@
+/** @module components/StaggerSection — Motion-reduced staggered section entrance animation wrapper. */
 import { ReactNode, useEffect, useRef } from 'react';
 import { motion, useAnimation, useReducedMotion } from 'motion/react';
 
@@ -8,6 +9,9 @@ interface StaggerSectionProps {
   className?: string;
 }
 
+/**
+ * Accessible staggered entrance animation wrapper respecting `prefers-reduced-motion`.
+ */
 export function StaggerSection({
   children,
   index,

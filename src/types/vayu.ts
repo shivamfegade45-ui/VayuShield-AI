@@ -1,3 +1,4 @@
+/** @module types/vayu — Shared TypeScript domain interfaces for NAQI telemetry, health plans, and auth. */
 export type AppLanguage = 'en' | 'hi' | 'mr';
 
 export type CityId =

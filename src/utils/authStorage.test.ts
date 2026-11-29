@@ -1,3 +1,4 @@
+/** @module utils/authStorage.test — Unit tests for client signup, login, hashing, and guest sessions. */
 import { describe, expect, it } from 'vitest';
 import {
   AUTH_SESSION_STORAGE_KEY,
