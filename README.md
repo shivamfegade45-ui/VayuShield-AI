@@ -97,7 +97,7 @@ flowchart LR
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (`motion/react`), Lucide Icons
 - **Backend Proxy**: Node.js, Express 4, `@google/genai` SDK (`gemini-4-hydrogen` + resilient fallback)
 - **External Data**: Open-Meteo Air Quality API, Open-Meteo Weather Forecast API, Open-Meteo Geocoding API
-- **Testing & Quality**: Vitest, Testing Library (`@testing-library/react`), `jsdom`, ESLint (`@typescript-eslint/no-explicit-any`, `no-unused-vars`), Prettier, GitHub Actions (Node 20)
+- **Testing & Quality**: Vitest, React DOM (`react-dom/client`), `jsdom`, ESLint (`@typescript-eslint/no-explicit-any`, `no-unused-vars`), Prettier, GitHub Actions (Node 22)
 
 ### Local Setup, Verification & CI Commands
 ```bash
@@ -117,5 +117,5 @@ npm test
 npm run build
 ```
 
-All pull requests and pushes to `main` automatically run strict TypeScript checking (`npx tsc --noEmit`), full deterministic Vitest tests (`npm test`), and the Vite production bundle (`npm run build`) on Node.js 20 via `.github/workflows/ci.yml`.
+All pull requests and pushes to `main` automatically run strict TypeScript checking (`npx tsc --noEmit`), full deterministic Vitest tests (`npm test`), and the Vite production bundle (`npm run build`) on Node.js 22 via `.github/workflows/ci.yml`.
 
