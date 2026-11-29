@@ -1,0 +1,6 @@
+{
+  "name": "VayuShield AI",
+  "description": "Urban Air Quality & Family Health Protection Assistant for Indian Cities",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
